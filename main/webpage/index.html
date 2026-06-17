@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Aura Home · ESP32</title>
+    <script src="jquery-3.3.1.min.js"></script>
+    <link rel="stylesheet" href="app.css">
+    <script async src="app.js"></script>
+</head>
+<body>
+    <div class="bg-panoramic"></div>
+
+    <!-- ===================== DOCK ===================== -->
+    <nav class="dock">
+        <div class="dock__logo">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.4"/><circle cx="19" cy="6" r="1.4"/><circle cx="5" cy="18" r="1.4"/><circle cx="19" cy="18" r="1.4"/><circle cx="12" cy="4" r="1.4"/><circle cx="12" cy="20" r="1.4"/></svg>
+        </div>
+        <div class="dock__items">
+            <button class="dock__btn is-active" data-view="dashboard" title="Dashboard">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>
+            </button>
+            <button class="dock__btn" data-view="climate" title="Clima">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0Z"/></svg>
+            </button>
+            <button class="dock__btn" data-view="light" title="Luz">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.6.6-1 1.3-1 2.5H9c0-1.2-.4-1.9-1-2.5A6 6 0 0 1 12 3Z"/></svg>
+            </button>
+            <button class="dock__btn" data-view="curtains" title="Cortinas">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M3 4h18M5 4v16M19 4v16M9 4v12l-2 2M15 4v12l2 2"/></svg>
+            </button>
+        </div>
+        <button class="dock__btn" data-view="settings" title="Ajustes">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 0 1-4 0v-.1A1.6 1.6 0 0 0 7 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 4.6 14a1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1A1.6 1.6 0 0 0 4.6 7a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.1V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+        </button>
+    </nav>
+
+    <!-- ===================== TOP APP BAR ===================== -->
+    <header class="topbar">
+        <div class="topbar__brand">
+            <div class="topbar__logo"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg></div>
+            <span class="topbar__title">Aura Home</span>
+        </div>
+        <div class="topbar__meta">
+            <div class="conn"><span class="dot"></span><span id="conn_label">Soft-AP</span></div>
+            <span class="clock" id="clock">--:--</span>
+        </div>
+    </header>
+
+    <!-- ===================== MAIN ===================== -->
+    <main class="main">
+        <div class="main__inner">
+
+            <!-- ============ VISTA: DASHBOARD ============ -->
+            <section class="view is-active" id="view-dashboard">
+                <div class="view__head">
+                    <h1>Inteligencia Atmosferica</h1>
+                    <p>Sistemas nominales. Armonia ambiental lograda.</p>
+                </div>
+                <div class="bento">
+                    <!-- Clima grande -->
+                    <div class="col-8 glass panel panel--tall">
+                        <div class="climate__top">
+                            <div>
+                                <p class="eyebrow eyebrow--primary"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0Z"/></svg>Clima ambiental</p>
+                                <h2 class="panel__title">Espacio principal</h2>
+                            </div>
+                            <div class="tag" id="dash_climate_mode">Modo Auto</div>
+                        </div>
+                        <div class="climate__readout">
+                            <div class="bigtemp">
+                                <span class="bigtemp__num" id="dash_temp">--</span>
+                                <span class="bigtemp__unit">°C</span>
+                            </div>
+                            <div class="meter">
+                                <div class="meter__label"><span>Ventilador</span><b id="dash_fan_pct">0%</b></div>
+                                <div class="meter__track"><div class="meter__fill" id="dash_fan_bar" style="width:0%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Luz -->
+                    <div class="col-4 glass panel panel--tall">
+                        <div>
+                            <p class="eyebrow eyebrow--gold"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.6.6-1 1.3-1 2.5H9c0-1.2-.4-1.9-1-2.5A6 6 0 0 1 12 3Z"/></svg>Luz ambiente</p>
+                            <div class="scene-avatar">
+                                <div class="scene-avatar__dot" id="dash_light_dot"></div>
+                                <div><p class="panel__title--sm" style="font-size:20px;font-weight:500;" id="dash_light_name">Atardecer</p><p class="sub" style="font-size:13px;color:var(--on-variant);">Escena activa</p></div>
+                            </div>
+                        </div>
+                        <div class="meter">
+                            <div class="meter__label"><span>Brillo</span><b id="dash_bri">100%</b></div>
+                            <div class="meter__track"><div class="meter__fill meter__fill--gold" id="dash_bri_bar" style="width:100%"></div></div>
+                        </div>
+                    </div>
+
+                    <!-- Cortinas -->
+                    <div class="col-6 glass panel" style="display:flex;align-items:center;gap:32px;">
+                        <div class="dial">
+                            <svg viewBox="0 0 180 180"><circle class="dial__bg" cx="90" cy="90" r="80" fill="none" stroke-width="10"/><circle class="dial__fg" id="dash_curtain_ring" cx="90" cy="90" r="80" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="502" stroke-dashoffset="201"/></svg>
+                            <div class="dial__center"><span class="dial__num" id="dash_curtain_num">60%</span><span class="dial__cap">Abierto</span></div>
+                        </div>
+                        <div>
+                            <p class="eyebrow eyebrow--tertiary"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M3 4h18M5 4v16M19 4v16M9 4v12l-2 2M15 4v12l2 2"/></svg>Luz natural</p>
+                            <h3 class="panel__title--sm">Cortina ventana</h3>
+                        </div>
+                    </div>
+
+                    <!-- Red -->
+                    <div class="col-6 glass panel panel--tall">
+                        <div class="climate__top">
+                            <div>
+                                <p class="eyebrow"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8 16a5 5 0 0 1 8 0M12 19.5h.01"/></svg>Red</p>
+                                <h3 class="panel__title--sm" id="dash_net_ssid">ESP32_AP</h3>
+                            </div>
+                            <div style="width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);display:grid;place-items:center;color:var(--tertiary);">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:flex-end;justify-content:space-between;">
+                            <div><p style="margin:0;color:var(--on-variant);">Estado</p><p style="margin:0;font-size:24px;font-weight:600;color:var(--primary);" id="dash_net_status">Activo</p></div>
+                            <div class="bars"><span style="height:12px;"></span><span style="height:20px;"></span><span style="height:28px;"></span><span style="height:32px;"></span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick actions -->
+                <div class="quick">
+                    <div class="glass quick-card" data-view="climate">
+                        <div class="quick-card__icon"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12h10a2 2 0 1 0-2-2M4 16h14a2 2 0 1 1-2 2"/></svg></div>
+                        <div><p>Temperatura</p><p class="sub"><span id="quick_temp">--</span> °C</p></div>
+                    </div>
+                    <div class="glass quick-card" data-view="climate">
+                        <div class="quick-card__icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 12a4 4 0 0 1 4-4c2 0 3 2 2 4M12 12a4 4 0 0 1-4 4c-2 0-3-2-2-4M12 12a4 4 0 0 1-4-4c0-2 2-3 4-2M12 12a4 4 0 0 1 4 4c0 2-2 3-4 2"/></svg></div>
+                        <div><p>Ventilador</p><p class="sub"><span id="quick_fan">0</span>%</p></div>
+                    </div>
+                    <div class="glass quick-card" data-view="light">
+                        <div class="quick-card__icon"><svg class="icon" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.6.6-1 1.3-1 2.5H9c0-1.2-.4-1.9-1-2.5A6 6 0 0 1 12 3Z"/></svg></div>
+                        <div><p>Luz RGB</p><p class="sub">Ambiente</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ VISTA: CLIMA ============ -->
+            <section class="view" id="view-climate">
+                <div class="view__head">
+                    <h1>Clima</h1>
+                    <p>Control de temperatura y ventilacion.</p>
+                </div>
+                <div class="bento">
+                    <div class="col-8 glass panel">
+                        <div class="climate__top" style="margin-bottom:24px;">
+                            <p class="eyebrow eyebrow--primary"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0Z"/></svg>Termostato</p>
+                            <div class="seg" data-seg="fan">
+                                <button class="seg__btn is-active" data-mode="auto">Auto</button>
+                                <button class="seg__btn" data-mode="manual">Manual</button>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:40px;flex-wrap:wrap;">
+                            <div class="dial">
+                                <svg viewBox="0 0 180 180"><circle class="dial__bg" cx="90" cy="90" r="80" fill="none" stroke-width="10"/><circle class="dial__fg dial__fg--primary" id="temp_ring" cx="90" cy="90" r="80" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="502" stroke-dashoffset="251"/></svg>
+                                <div class="dial__center"><span class="dial__num"><span id="temperature_reading">--</span>°</span><span class="dial__cap">Celsius</span></div>
+                            </div>
+                            <div class="stack" style="flex:1;min-width:260px;">
+                                <!-- Auto -->
+                                <div class="modepane stack" data-pane="fan-auto">
+                                    <div class="grid2">
+                                        <label class="field"><span>Temp deseada °C</span><input type="number" id="temp_desired" min="0" max="60" value="24"></label>
+                                        <label class="field"><span>Temp maxima °C</span><input type="number" id="temp_max" min="0" max="80" value="35"></label>
+                                    </div>
+                                    <div class="meter">
+                                        <div class="meter__label"><span>Ventilador</span><b id="fan_pct_auto">0%</b></div>
+                                        <div class="meter__track"><div class="meter__fill" id="fan_bar" style="width:0%"></div></div>
+                                    </div>
+                                    <div class="actions">
+                                        <span class="alarm" id="alarm_pill">Normal</span>
+                                        <button class="btn btn--primary" onclick="applyTempConfig()">Aplicar</button>
+                                    </div>
+                                </div>
+                                <!-- Manual -->
+                                <div class="modepane stack" data-pane="fan-manual" hidden>
+                                    <div class="meter">
+                                        <div class="meter__label"><span>Velocidad ventilador</span><b id="fan_val">0%</b></div>
+                                        <input type="range" class="slider" id="fan_slider" min="0" max="100" value="0" oninput="onFanSlide(this.value)">
+                                    </div>
+                                    <div class="actions"><button class="btn btn--primary" onclick="applyFanManual()">Aplicar</button></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4 glass panel panel--tall">
+                        <div>
+                            <p class="eyebrow"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>Alarma termica</p>
+                            <h3 class="panel__title--sm">LED rojo 1 Hz</h3>
+                            <p class="hint" style="margin-top:8px;">Parpadea si la temperatura supera el maximo configurado.</p>
+                        </div>
+                        <span class="alarm" id="alarm_pill_2">Normal</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ VISTA: LUZ ============ -->
+            <section class="view" id="view-light">
+                <div class="view__head">
+                    <h1>Luz ambiente</h1>
+                    <p>Color y brillo del LED RGB.</p>
+                </div>
+                <div class="bento">
+                    <div class="col-6 glass panel">
+                        <div class="climate__top" style="margin-bottom:24px;">
+                            <p class="eyebrow eyebrow--gold"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.6.6-1 1.3-1 2.5H9c0-1.2-.4-1.9-1-2.5A6 6 0 0 1 12 3Z"/></svg>RGB</p>
+                            <label class="switch"><input type="checkbox" id="rgb_power" onclick="toogle_led()"><span class="switch__track"></span></label>
+                        </div>
+                        <div class="rgb-row">
+                            <input type="color" id="rgb_color" value="#adc6ff" class="rgb-picker" oninput="onRgbColor(this.value)">
+                            <div class="rgb-preview" id="rgb_preview"></div>
+                        </div>
+                        <div class="swatches">
+                            <button class="swatch" style="--c:#ff453a" onclick="setRgbPreset('#ff453a')"></button>
+                            <button class="swatch" style="--c:#ff9f0a" onclick="setRgbPreset('#ff9f0a')"></button>
+                            <button class="swatch" style="--c:#ffe171" onclick="setRgbPreset('#ffe171')"></button>
+                            <button class="swatch" style="--c:#30d158" onclick="setRgbPreset('#30d158')"></button>
+                            <button class="swatch" style="--c:#68d3ff" onclick="setRgbPreset('#68d3ff')"></button>
+                            <button class="swatch" style="--c:#bf5af2" onclick="setRgbPreset('#bf5af2')"></button>
+                            <button class="swatch" style="--c:#ffffff" onclick="setRgbPreset('#ffffff')"></button>
+                        </div>
+                        <div class="meter" style="margin-bottom:24px;">
+                            <div class="meter__label"><span>Brillo</span><b id="rgb_bri_val">100%</b></div>
+                            <input type="range" class="slider" id="rgb_brightness" min="0" max="100" value="100" oninput="onRgbBrightness(this.value)">
+                        </div>
+                        <button class="btn btn--primary" onclick="applyRgb()">Aplicar</button>
+                    </div>
+                    <div class="col-6 glass panel">
+                        <p class="eyebrow">Escenas</p>
+                        <h3 class="panel__title--sm" style="margin-bottom:24px;">Presets rapidos</h3>
+                        <div class="scenes">
+                            <button class="scene" onclick="setRgbPreset('#adc6ff')">Trabajo</button>
+                            <button class="scene is-active" onclick="setRgbPreset('#ffe171')">Relax</button>
+                            <button class="scene" onclick="setRgbPreset('#bf5af2')">Noche</button>
+                            <button class="scene" onclick="setRgbPreset('#ff453a')">Cine</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ VISTA: CORTINAS ============ -->
+            <section class="view" id="view-curtains">
+                <div class="view__head">
+                    <h1>Cortinas</h1>
+                    <p>Apertura manual o agenda programada.</p>
+                </div>
+                <div class="curtain-layout">
+                    <!-- Visual de la cortina (se abre con el slider) -->
+                    <div class="glass curtain-card">
+                        <h2 class="curtain-card__title">Cortina ventana principal</h2>
+                        <div class="window" id="curtain_window" style="--open:0">
+                            <div class="window__sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></div>
+                            <div class="window__panel"></div>
+                        </div>
+                        <div class="curtain-card__pct">
+                            <span id="curtain_val">0%</span>
+                            <small>Estado de apertura</small>
+                        </div>
+                    </div>
+
+                    <!-- Control -->
+                    <div class="curtain-right">
+                        <div class="glass panel">
+                            <div class="climate__top" style="margin-bottom:28px;">
+                                <div>
+                                    <p class="eyebrow eyebrow--tertiary" style="margin-bottom:4px;">Modo de operacion</p>
+                                    <h3 class="panel__title--sm">Servo motor</h3>
+                                </div>
+                                <div class="seg" data-seg="curtain">
+                                    <button class="seg__btn is-active" data-mode="manual">Manual</button>
+                                    <button class="seg__btn" data-mode="auto">Automatico</button>
+                                </div>
+                            </div>
+
+                            <!-- Manual: slider -->
+                            <div class="modepane" data-pane="curtain-manual">
+                                <div class="slider-row">
+                                    <svg class="icon" viewBox="0 0 24 24"><path d="M14 3 5 5v14l9 2zM14 3v18M5 21h14"/><circle cx="11" cy="12" r="0.7" fill="currentColor"/></svg>
+                                    <input type="range" class="slider" id="curtain_slider" min="0" max="100" value="0" oninput="onCurtainSlide(this.value)">
+                                    <button class="btn--round" onclick="applyCurtainManual()" title="Aplicar"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20 20 4M20 4h-7M20 4v7M4 20h7M4 20v-7"/></svg></button>
+                                </div>
+                                <p class="hint" style="text-align:center;font-style:italic;margin-top:18px;">Desliza para ajustar el porcentaje de apertura.</p>
+                            </div>
+
+                            <!-- Auto: agenda de registros -->
+                            <div class="modepane" data-pane="curtain-auto" hidden>
+                                <div class="sched-head">
+                                    <p class="eyebrow" style="margin:0;">Registros programados</p>
+                                    <button class="btn btn--ghost" onclick="getregValues()">Refrescar</button>
+                                </div>
+                                <div class="reg-list" style="max-height:200px;">
+                                    <div class="reg-row"><span>Reg 1</span><span id="reg_1" class="reg-value">--</span></div>
+                                    <div class="reg-row"><span>Reg 2</span><span id="reg_2" class="reg-value">--</span></div>
+                                    <div class="reg-row"><span>Reg 3</span><span id="reg_3" class="reg-value">--</span></div>
+                                    <div class="reg-row"><span>Reg 4</span><span id="reg_4" class="reg-value">--</span></div>
+                                    <div class="reg-row"><span>Reg 5</span><span id="reg_5" class="reg-value">--</span></div>
+                                    <div class="reg-row"><span>Reg 6</span><span id="reg_6" class="reg-value">--</span></div>
+                                    <div class="reg-row"><span>Reg 7</span><span id="reg_7" class="reg-value">--</span></div>
+                                    <div class="reg-row"><span>Reg 8</span><span id="reg_8" class="reg-value">--</span></div>
+                                    <div class="reg-row"><span>Reg 9</span><span id="reg_9" class="reg-value">--</span></div>
+                                    <div class="reg-row"><span>Reg 10</span><span id="reg_10" class="reg-value">--</span></div>
+                                </div>
+                                <div class="stack" style="margin-top:18px;">
+                                    <div class="grid3">
+                                        <label class="field"><span>Registro</span>
+                                            <select id="selectNumber">
+                                                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                                                <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                                                <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+                                                <option value="10">10</option>
+                                            </select>
+                                        </label>
+                                        <label class="field"><span>Hora</span><input type="number" id="hours" min="0" max="23" value="12"></label>
+                                        <label class="field"><span>Min</span><input type="number" id="minutes" min="0" max="59" value="30"></label>
+                                    </div>
+                                    <label class="field"><span>Apertura %</span><input type="number" id="opening" min="0" max="100" value="100"></label>
+                                    <div class="days">
+                                        <span class="days__title">Dias</span>
+                                        <label class="chk"><input type="checkbox" id="day_mon" value="Monday" checked><span>Lun</span></label>
+                                        <label class="chk"><input type="checkbox" id="day_tue" value="Tuesday"><span>Mar</span></label>
+                                        <label class="chk"><input type="checkbox" id="day_wed" value="Wednesday"><span>Mie</span></label>
+                                        <label class="chk"><input type="checkbox" id="day_thu" value="Thursday"><span>Jue</span></label>
+                                        <label class="chk"><input type="checkbox" id="day_fri" value="Friday"><span>Vie</span></label>
+                                        <label class="chk"><input type="checkbox" id="day_sat" value="Saturday"><span>Sab</span></label>
+                                        <label class="chk"><input type="checkbox" id="day_sun" value="Sunday"><span>Dom</span></label>
+                                    </div>
+                                    <div class="actions">
+                                        <button class="btn btn--primary" onclick="send_register()">Guardar</button>
+                                        <button class="btn btn--ghost" onclick="erase_register()">Borrar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stats servo -->
+                        <div class="curt-stats">
+                            <div class="glass panel curt-stat">
+                                <div class="curt-stat__icon" style="background:rgba(255,225,113,0.15);color:var(--gold);">
+                                    <svg class="icon" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+                                </div>
+                                <div><p class="eyebrow" style="margin:0;">Posicion servo</p><p class="curt-stat__val"><span id="curt_pos">0</span>°</p></div>
+                            </div>
+                            <div class="glass panel curt-stat">
+                                <div class="curt-stat__icon" style="background:rgba(104,211,255,0.15);color:var(--tertiary);">
+                                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M5 12H2M22 12h-3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>
+                                </div>
+                                <div><p class="eyebrow" style="margin:0;">Carga servo</p><p class="curt-stat__val" style="font-size:20px;">Optimo</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ VISTA: AJUSTES (RED + OTA) ============ -->
+            <section class="view" id="view-settings">
+                <div class="view__head">
+                    <h1>Ajustes</h1>
+                    <p>Red, punto de acceso y firmware.</p>
+                </div>
+                <div class="bento">
+                    <!-- Red -->
+                    <div class="col-6 glass panel">
+                        <div class="climate__top" style="margin-bottom:24px;">
+                            <p class="eyebrow"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8 16a5 5 0 0 1 8 0M12 19.5h.01"/></svg>Conectividad</p>
+                            <div class="seg" data-seg="net">
+                                <button class="seg__btn is-active" data-mode="wifi">Wi-Fi</button>
+                                <button class="seg__btn" data-mode="ap">Hotspot</button>
+                            </div>
+                        </div>
+                        <!-- WiFi STA -->
+                        <div class="modepane stack" data-pane="net-wifi">
+                            <label class="field"><span>SSID</span><input id="connect_ssid" type="text" maxlength="32" placeholder="Red WiFi"></label>
+                            <label class="field"><span>Password</span><input id="connect_pass" type="password" maxlength="64" placeholder="Clave"></label>
+                            <label class="chk"><input type="checkbox" onclick="showPassword()"><span>Mostrar password</span></label>
+                            <div class="actions"><button class="btn btn--primary" id="connect_wifi">Conectar</button></div>
+                            <div class="status rd" id="wifi_connect_credentials_errors"></div>
+                            <div class="status" id="wifi_connect_status"></div>
+                        </div>
+                        <!-- Soft-AP -->
+                        <div class="modepane stack" data-pane="net-ap" hidden>
+                            <label class="field"><span>AP SSID (propio)</span><input id="ap_ssid" type="text" maxlength="32" placeholder="ESP32_AP"></label>
+                            <label class="field"><span>AP Password</span><input id="ap_pass" type="password" maxlength="64" placeholder="Min 8 caracteres"></label>
+                            <p class="hint">Cambia el SSID/clave que el dispositivo emite como hotspot.</p>
+                            <div class="actions"><button class="btn btn--primary" onclick="applyApConfig()">Guardar AP</button></div>
+                            <div class="status" id="ap_status"></div>
+                        </div>
+                    </div>
+
+                    <!-- OTA -->
+                    <div class="col-6 glass panel">
+                        <div class="climate__top" style="margin-bottom:24px;">
+                            <p class="eyebrow"><svg class="icon icon--sm" viewBox="0 0 24 24"><path d="M12 16V4M8 8l4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Sistema</p>
+                            <span class="tag" id="latest_firmware">v--</span>
+                        </div>
+                        <div class="stack">
+                            <input type="file" id="selected_file" accept=".bin" onchange="getFileInfo()" hidden />
+                            <div class="dropzone" onclick="document.getElementById('selected_file').click();">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M12 16V4M8 8l4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                                <span>Seleccionar archivo .bin</span>
+                            </div>
+                            <div class="status" id="file_info"></div>
+                            <div class="meter"><div class="meter__track"><div class="meter__fill" id="ota_bar" style="width:0%"></div></div></div>
+                            <button class="btn btn--primary" onclick="updateFirmware()">Actualizar firmware</button>
+                            <div class="status status--hl" id="ota_update_status"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</body>
+</html>
