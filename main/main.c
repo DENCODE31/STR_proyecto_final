@@ -109,7 +109,6 @@ void app_main(void)
 
     /* Inicializa estado de sincronizacion SNTP. */
     init_obtain_time();
-
     servo_init(); // Inicializa el servo motor
     persiana_init(); // Inicializa la tarea de control de la persiana
     alarm_led_init(); // Inicializa el LED de alarma

@@ -24,6 +24,4 @@
 #endif /* MAIN_PERIPHERALS_H_ */
 
 /* el #ifndef MAIN_PERIPHERALS_H_ es para evitar que el contenido
-del archivo se incluya más de una vez, lo que podría causar errores de compilación.
-El código dentro de este bloque se define solo si MAIN_PERIPHERALS_H_ no ha sido
-definido previamente. Al final del archivo, el #endif cierra esta condición.*/
+del archivo se incluya más de una vez, .*/
